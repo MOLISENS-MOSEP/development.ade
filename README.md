@@ -2,19 +2,21 @@
 
 Main entry point for the MOLISENS/MOSEP software stack. Uses Docker Compose and [just](https://github.com/casey/just) to manage Docker-based ROS 2 development containers across multiple platforms (x86_64, aarch64, macOS ARM64).
 
+MOSEP (Modular Hardware and Software System for Multi-Sensor Environment Perception) is a ROS 2-based platform for time-synchronous recording of lidar, radar, camera, GNSS, IMU and weather station data. The repository name refers to the ADE tool used in earlier versions, now replaced by Docker Compose.
+
 ## Prerequisites
 
 **Docker:**
 
 ```bash
-sudo apt install docker.io
+sudo apt install docker.io docker-compose-v2
 sudo groupadd docker
 sudo usermod -aG docker ${USER}
 ```
 
 **just** (command runner):
 
-Can be instlled via Python:
+Can be installed via Python:
 ```bash
 uv tool install rust-just
 # or
@@ -22,6 +24,8 @@ pipx install rust-just
 ```
 
 or check the [install guide](https://github.com/casey/just/blob/master/README.md#installation).
+
+A ~/.gitconfig file must exist; the install script copies it and stops if it is missing.
 
 ## Installation
 
@@ -43,13 +47,6 @@ $MOSEP_DIR/ade/install_ade.sh
 If you get `permission denied`, run `chmod +x $MOSEP_DIR/ade/install_ade.sh` first.
 
 3. **Restart your terminal.**
-
-4. Login to the GitHub Container Registry with a [personal access token](https://github.com/settings/tokens):
-
-```bash
-export CR_PAT=YOUR_TOKEN
-echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin
-```
 
 ## Usage
 
@@ -73,6 +70,8 @@ just enter
 just stop
 just update
 ```
+
+On first use, run `mosep_update` and then `mosep_make` inside the container to fetch and build the workspace.
 
 ### AArch64 Sensor Profiles (`MOSEP_PROFILE`)
 
@@ -112,7 +111,7 @@ mosep_make
 | -------------- | ------------- | -------------------------------------- |
 | `mosep_enter`  | `just enter`  | Enter the container (starts if needed) |
 | `mosep_stop`   | `just stop`   | Stop the container                     |
-| `mosep_update` | `just update` | Pull latest image and restart          |
+| `mosep_update` | `just update` | Pull latest image and restart (on the host; inside the container, `mosep_update` updates the workspace instead)         |
 | —              | `just logs`   | Show container logs                    |
 | —              | `just status` | Show container status                  |
 
